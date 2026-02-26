@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Y-Pro | Local Service Marketplace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+.header{
+    background:#0d1b2a;
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+.header h1{
+    margin:0;
+}
+.tagline{
+    font-size:14px;
+    color:#ccc;
+}
+.search-section{
+    text-align:center;
+    margin:20px;
+}
+select,button{
+    padding:10px;
+    margin:5px;
+}
+button{
+    background:#0077b6;
+    color:white;
+    border:none;
+    border-radius:5px;
+}
+.results{
+    width:90%;
+    margin:auto;
+}
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:8px;
+    box-shadow:0px 3px 8px rgba(0,0,0,0.1);
+}
+.badge{
+    background:green;
+    color:white;
+    padding:4px 8px;
+    border-radius:5px;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>Y-Pro</h1>
+<p class="tagline">Your Problem. Our Responsibility.</p>
+</div>
+
+<div class="search-section">
+<select id="serviceType">
+<option value="plumber">Plumber</option>
+<option value="electrician">Electrician</option>
+<option value="carpenter">Carpenter</option>
+<option value="housekeeping">Housekeeping</option>
+<option value="babysitter">Babysitter</option>
+</select>
+<button onclick="findNearby()">Find Nearby</button>
+</div>
+
+<div class="results" id="result"></div>
+
+<script>
+
+var traders = [
+
+{type:"plumber", name:"Rahul Das", lat:22.3594, lon:88.4375, exp:"5 yrs"},
+{type:"plumber", name:"Sanjay Mondal", lat:22.3650, lon:88.4300, exp:"8 yrs"},
+{type:"electrician", name:"Amit Saha", lat:22.3500, lon:88.4400, exp:"6 yrs"},
+{type:"carpenter", name:"Raju Biswas", lat:22.3700, lon:88.4350, exp:"10 yrs"},
+{type:"housekeeping", name:"Mina Paul", lat:22.3620, lon:88.4390, exp:"4 yrs"},
+{type:"babysitter", name:"Anita Roy", lat:22.3600, lon:88.4380, exp:"7 yrs"}
+
+];
+
+function getDistance(lat1, lon1, lat2, lon2){
+    var R = 6371;
+    var dLat = (lat2-lat1) * Math.PI/180;
+    var dLon = (lon2-lon1) * Math.PI/180;
+
+    var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+            Math.cos(lat1*Math.PI/180) *
+            Math.cos(lat2*Math.PI/180) *
+            Math.sin(dLon/2)*Math.sin(dLon/2);
+
+    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+function findNearby(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+var userLat = position.coords.latitude;
+var userLon = position.coords.longitude;
+var selectedType = document.getElementById("serviceType").value;
+var result = document.getElementById("result");
+result.innerHTML = "";
+
+for(var i=0;i<traders.length;i++){
+
+if(traders[i].type == selectedType){
+
+var distance = getDistance(userLat,userLon,traders[i].lat,traders[i].lon);
+
+if(distance <= 10){
+
+var eta = Math.round(distance * 4);
+
+result.innerHTML +=
+"<div class='card'>" +
+"<h3>"+traders[i].name+" <span class='badge'>Available</span></h3>" +
+"<p>Experience: "+traders[i].exp+"</p>" +
+"<p>Distance: "+distance.toFixed(2)+" km</p>" +
+"<p>Arrival Time: "+eta+" mins</p>" +
+"<p><a href='tel:9876543210'>Call</a> | <a href='https://wa.me/919876543210' target='_blank'>WhatsApp</a></p>" +
+"</div>";
+}
+}
+}
+
+if(result.innerHTML==""){
+result.innerHTML="<p>No providers found within 10km.</p>";
+}
+
+});
+
+}else{
+alert("Geolocation not supported");
+}
+
+}
+
+</script>
+
+</body>
+</html>
